@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPS Help Desk – Bhadrachalam Public School</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, "Noto Sans Telugu", Arial, sans-serif;
+    background: #eef2f7; height: 100vh; display: flex; justify-content: center;
+  }
+  .app { width: 100%; max-width: 520px; height: 100vh; display: flex; flex-direction: column; background: #fff; }
+  header { background: #1f3a68; color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .logo { width: 42px; height: 42px; border-radius: 50%; background: #f4b400; color: #1f3a68;
+          display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+  header h1 { font-size: 17px; }
+  header p { font-size: 12px; opacity: .85; }
+  #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #f6f8fb; }
+  .msg { max-width: 85%; padding: 10px 13px; border-radius: 14px; font-size: 15px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+  .bot { background: #fff; border: 1px solid #dde3ec; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .user { background: #1f3a68; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .typing { color: #777; font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: #fff; border-top: 1px solid #eee; }
+  .chip { border: 1px solid #1f3a68; color: #1f3a68; background: #fff; border-radius: 18px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .chip:active { background: #e6ecf5; }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #eee; background: #fff; }
+  #input { flex: 1; padding: 12px 14px; border: 1px solid #ccd3de; border-radius: 22px; font-size: 15px; outline: none; }
+  #input:focus { border-color: #1f3a68; }
+  button.send { background: #1f3a68; color: #fff; border: none; border-radius: 22px; padding: 0 18px; font-size: 15px; cursor: pointer; }
+  button.send:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">BPS</div>
+    <div>
+      <h1>BPS Help Desk</h1>
+      <p>Bhadrachalam Public School, Sarapaka</p>
+    </div>
+  </header>
+
+  <div id="chat"></div>
+
+  <div class="chips" id="chips">
+    <button class="chip">School timings</button>
+    <button class="chip">Fee details</button>
+    <button class="chip">Today's homework</button>
+    <button class="chip">Holidays</button>
+    <button class="chip">Admissions</button>
+    <button class="chip">School Day</button>
+  </div>
+
+  <form id="form">
+    <input id="input" type="text" placeholder="Ask in English or తెలుగు..." autocomplete="off" maxlength="1000">
+    <button class="send" type="submit" id="send">Send</button>
+  </form>
+</div>
+
+<script>
+  const chat = document.getElementById("chat");
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+  const sendBtn = document.getElementById("send");
+  let history = [];   // remembers this conversation only while the page is open
+
+  function addMessage(text, who) {
+    const div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+  }
+
+  addMessage("Namaste! 🙏 I am the BPS Help Desk.\nAsk me about timings, fees, homework, holidays, admissions, uniform, books, sports or events.\n\nనమస్తే! మీరు తెలుగులో కూడా అడగవచ్చు.", "bot");
+
+  async function send(question) {
+    question = question.trim();
+    if (!question) return;
+    addMessage(question, "user");
+    input.value = "";
+    sendBtn.disabled = true;
+    const typing = addMessage("Typing...", "bot typing");
+
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: question, history: history })
+      });
+      const data = await res.json();
+      typing.remove();
+      addMessage(data.reply, "bot");
+      history.push({ role: "user", content: question });
+      history.push({ role: "assistant", content: data.reply });
+      history = history.slice(-10);
+    } catch (e) {
+      typing.remove();
+      addMessage("Network problem. Please check your internet and try again.", "bot");
+    }
+    sendBtn.disabled = false;
+    input.focus();
+  }
+
+  form.addEventListener("submit", e => { e.preventDefault(); send(input.value); });
+  document.querySelectorAll(".chip").forEach(chip =>
+    chip.addEventListener("click", () => send(chip.textContent))
+  );
+</script>
+</body>
+</html>
