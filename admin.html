@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>BPS Admin – Bhadrachalam Public School</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Roboto, "Noto Sans Telugu", Arial, sans-serif; background: #eef2f7; color: #1d2433; }
+  header { background: #1f3a68; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .logo { width: 40px; height: 40px; border-radius: 50%; background: #f4b400; color: #1f3a68; display: flex;
+          align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  header h1 { font-size: 17px; }
+  header p { font-size: 12px; opacity: .85; }
+  header .right { margin-left: auto; text-align: right; font-size: 13px; }
+  header button { margin-top: 4px; background: transparent; color: #fff; border: 1px solid #fff8; border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px #0001; }
+  .card h2 { font-size: 16px; margin-bottom: 12px; color: #1f3a68; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { border: 1px solid #1f3a68; background: #fff; color: #1f3a68; border-radius: 20px; padding: 7px 14px; cursor: pointer; font-size: 14px; }
+  .tab.active { background: #1f3a68; color: #fff; }
+  label { display: block; font-size: 13px; color: #555; margin: 8px 0 4px; }
+  input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccd3de; border-radius: 8px; font-size: 15px; font-family: inherit; }
+  textarea { min-height: 80px; resize: vertical; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .btn { background: #1f3a68; color: #fff; border: none; border-radius: 8px; padding: 11px 18px; font-size: 15px; cursor: pointer; margin-top: 12px; }
+  .btn:disabled { opacity: .5; }
+  .list-item { border: 1px solid #e3e7ee; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; gap: 10px; align-items: flex-start; }
+  .list-item .text { flex: 1; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  .list-item .meta { font-size: 12px; color: #777; margin-top: 3px; }
+  .del, .small { background: #fff; border: 1px solid #d33; color: #d33; border-radius: 6px; padding: 4px 9px; cursor: pointer; font-size: 13px; }
+  .small { border-color: #1f3a68; color: #1f3a68; margin-right: 6px; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin: 10px 0; font-size: 14px; display: none; }
+  .msg.ok { background: #e6f4ea; color: #1e6b34; display: block; }
+  .msg.err { background: #fdecea; color: #a12622; display: block; }
+  .hint { font-size: 13px; color: #666; margin-top: 6px; }
+  .hidden { display: none !important; }
+  #loginBox { max-width: 380px; margin: 40px auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BPS</div>
+  <div>
+    <h1>BPS Admin</h1>
+    <p>Bhadrachalam Public School, Sarapaka</p>
+  </div>
+  <div class="right hidden" id="userBox">
+    <div id="userName"></div>
+    <button id="logoutBtn">Log out</button>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <div class="card" id="loginBox">
+    <h2>Staff Login</h2>
+    <label>Username</label>
+    <input id="loginUser" autocomplete="username">
+    <label>Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password">
+    <button class="btn" id="loginBtn" style="width:100%">Log in</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- APP -->
+  <div id="appBox" class="hidden">
+    <div class="msg err" id="sheetWarn" style="display:none"></div>
+    <div class="tabs" id="tabs"></div>
+
+    <!-- HOMEWORK -->
+    <section data-page="homework">
+      <div class="card">
+        <h2>Add Homework</h2>
+        <div class="row">
+          <div><label>Date given</label><input type="date" id="hwDate"></div>
+          <div><label>Due date</label><input type="date" id="hwDue"></div>
+        </div>
+        <div class="row">
+          <div><label>Class</label>
+            <select id="hwClass">
+              <option value="">Select</option>
+              <option>Nursery</option><option>LKG</option><option>UKG</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+              <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+              <option>Inter 1st Year</option><option>Inter 2nd Year</option>
+            </select></div>
+          <div><label>Section</label><input id="hwSection" placeholder="A / B / C / D (blank = all)" maxlength="10"></div>
+          <div><label>Subject</label><input id="hwSubject" placeholder="Maths" maxlength="50"></div>
+        </div>
+        <label>Homework</label>
+        <textarea id="hwText" placeholder="Textbook Ex 6.2, Q1 to Q8" maxlength="1000"></textarea>
+        <button class="btn" id="hwSave">Save Homework</button>
+        <div class="msg" id="hwMsg"></div>
+      </div>
+      <div class="card"><h2>Posted Homework</h2><div id="hwList"></div></div>
+    </section>
+
+    <!-- NOTICES -->
+    <section data-page="notices" class="hidden">
+      <div class="card">
+        <h2>Add Notice / Circular</h2>
+        <label>Date</label><input type="date" id="ntDate">
+        <label>Title</label><input id="ntTitle" placeholder="Holiday on Friday" maxlength="200">
+        <label>Details</label><textarea id="ntDetails" maxlength="1000" placeholder="School will remain closed on..."></textarea>
+        <button class="btn" id="ntSave">Save Notice</button>
+        <div class="msg" id="ntMsg"></div>
+      </div>
+      <div class="card"><h2>Notices</h2><div id="ntList"></div></div>
+    </section>
+
+    <!-- EVENTS -->
+    <section data-page="events" class="hidden">
+      <div class="card">
+        <h2>Add Event</h2>
+        <label>Event date</label><input type="date" id="evDate">
+        <label>Event name</label><input id="evName" placeholder="Science Exhibition" maxlength="200">
+        <label>Details</label><textarea id="evDetails" maxlength="1000" placeholder="Time, venue, what students should bring..."></textarea>
+        <button class="btn" id="evSave">Save Event</button>
+        <div class="msg" id="evMsg"></div>
+      </div>
+      <div class="card"><h2>Events</h2><div id="evList"></div></div>
+    </section>
+
+    <!-- SCHOOL INFO -->
+    <section data-page="info" class="hidden">
+      <div class="card">
+        <h2>Add / Update School Info</h2>
+        <p class="hint">Fees, books & notebooks, uniform prices, admission seats, school strength. To change an item, delete the old one and add the new one.</p>
+        <label>Category</label><select id="inCat"></select>
+        <label>Item</label><input id="inItem" placeholder="Class 1 – 5 tuition fee" maxlength="200">
+        <label>Details</label><textarea id="inDetails" maxlength="1000" placeholder="₹30,000 per year, 3 terms of ₹10,000"></textarea>
+        <button class="btn" id="inSave">Save Info</button>
+        <div class="msg" id="inMsg"></div>
+      </div>
+      <div class="card"><h2>School Info</h2><div id="inList"></div></div>
+    </section>
+
+    <!-- STAFF LOGINS -->
+    <section data-page="users" class="hidden">
+      <div class="card">
+        <h2>Create Staff Login</h2>
+        <div class="row">
+          <div><label>Full name</label><input id="usName" placeholder="Mrs. S. Anitha" maxlength="60"></div>
+          <div><label>Username</label><input id="usUser" placeholder="anitha" maxlength="40"></div>
+          <div><label>Password</label><input id="usPass" type="text" placeholder="min 6 characters"></div>
+        </div>
+        <label>Role</label>
+        <select id="usRole">
+          <option value="class_teacher">Class teacher (homework for one class & section)</option>
+          <option value="subject_teacher">Subject teacher (homework for one subject, all classes)</option>
+          <option value="admin">Admin / Office (everything)</option>
+        </select>
+        <div class="row" id="usClassRow">
+          <div><label>Class</label><input id="usClass" placeholder="4" maxlength="20"></div>
+          <div><label>Section</label><input id="usSection" placeholder="E" maxlength="10"></div>
+        </div>
+        <div id="usSubjectRow" class="hidden"><label>Subject</label><input id="usSubject" placeholder="Maths" maxlength="50"></div>
+        <button class="btn" id="usSave">Create Login</button>
+        <div class="msg" id="usMsg"></div>
+      </div>
+      <div class="card"><h2>Staff Logins</h2><div id="usList"></div></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let me = null;
+
+async function api(path, body) {
+  const opts = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+  const res = await fetch(path, opts);
+  let data = {};
+  try { data = await res.json(); } catch (e) {}
+  if (res.status === 401 && path !== "/api/login") { showLogin(); }
+  if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+
+function showMsg(id, text, ok) {
+  const el = $(id); el.textContent = text; el.className = "msg " + (ok ? "ok" : "err");
+  if (ok) setTimeout(() => { el.className = "msg"; }, 3000);
+}
+
+function today() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+
+function showLogin() {
+  me = null; $("loginBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); $("userBox").classList.add("hidden");
+}
+
+function showApp(data) {
+  me = data.user;
+  $("loginBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userBox").classList.remove("hidden");
+  const roleName = { admin: "Admin", class_teacher: "Class " + me.class + "-" + me.section + " teacher", subject_teacher: me.subject + " teacher" }[me.role] || me.role;
+  $("userName").textContent = me.name + " (" + roleName + ")";
+  if (data.sheet_error) { $("sheetWarn").textContent = data.sheet_error; $("sheetWarn").style.display = "block"; }
+
+  // Tabs depend on role
+  const pages = me.role === "admin"
+    ? [["homework", "Homework"], ["notices", "Notices"], ["events", "Events"], ["info", "School Info"], ["users", "Staff Logins"]]
+    : [["homework", "Homework"]];
+  $("tabs").innerHTML = "";
+  pages.forEach(([key, label], i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === 0 ? " active" : ""); b.textContent = label;
+    b.onclick = () => openPage(key, b);
+    $("tabs").appendChild(b);
+  });
+
+  // Lock class/section or subject for teachers
+  $("hwClass").disabled = $("hwSection").disabled = me.role === "class_teacher";
+  $("hwSubject").disabled = me.role === "subject_teacher";
+  if (me.role === "class_teacher") {
+    if (![...$("hwClass").options].some(o => o.value === me.class)) $("hwClass").add(new Option(me.class, me.class));
+    $("hwClass").value = me.class; $("hwSection").value = me.section;
+  }
+  if (me.role === "subject_teacher") $("hwSubject").value = me.subject;
+
+  $("inCat").innerHTML = "";
+  (data.categories || ["Fees", "Books & Notebooks", "Uniform", "Admission Seats", "School Strength", "Other"])
+    .forEach(c => $("inCat").add(new Option(c, c)));
+
+  ["hwDate", "ntDate"].forEach(id => $(id).value = today());
+  openPage("homework", $("tabs").firstChild);
+}
+
+function openPage(key, btn) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll("section[data-page]").forEach(s => s.classList.toggle("hidden", s.dataset.page !== key));
+  loaders[key]();
+}
+
+function renderList(boxId, rows, lineFn, deletePath, extraButtons) {
+  const box = $(boxId); box.innerHTML = "";
+  if (!rows.length) { box.textContent = "Nothing added yet."; return; }
+  rows.forEach(r => {
+    const item = document.createElement("div"); item.className = "list-item";
+    const text = document.createElement("div"); text.className = "text";
+    const [main, meta] = lineFn(r);
+    text.textContent = main;
+    const m = document.createElement("div"); m.className = "meta"; m.textContent = meta; text.appendChild(m);
+    item.appendChild(text);
+    const actions = document.createElement("div");
+    if (extraButtons) extraButtons(r, actions);
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "Delete";
+    del.onclick = async () => {
+      if (!confirm("Delete this?\n\n" + main)) return;
+      try { await api(deletePath, { key: r.key }); item.remove(); } catch (e) { alert(e.message); }
+    };
+    actions.appendChild(del); item.appendChild(actions);
+    box.appendChild(item);
+  });
+}
+
+const loaders = {
+  async homework() {
+    $("hwList").textContent = "Loading...";
+    try {
+      const d = await api("/api/homework");
+      renderList("hwList", d.rows, r => [
+        `Class ${r.Class}${r.Section ? "-" + r.Section : ""} | ${r.Subject}\n${r.Homework}`,
+        `Given ${r.Date}${r["Due Date"] ? " · Due " + r["Due Date"] : ""} · by ${r["Added By"] || "-"}`
+      ], "/api/homework/delete");
+    } catch (e) { $("hwList").textContent = e.message; }
+  },
+  async notices() {
+    $("ntList").textContent = "Loading...";
+    try {
+      const d = await api("/api/notices");
+      renderList("ntList", d.rows, r => [`${r.Title}\n${r.Details}`, `${r.Date} · by ${r["Added By"] || "-"}`], "/api/notices/delete");
+    } catch (e) { $("ntList").textContent = e.message; }
+  },
+  async events() {
+    $("evList").textContent = "Loading...";
+    try {
+      const d = await api("/api/events");
+      renderList("evList", d.rows, r => [`${r.Event}\n${r.Details}`, `${r["Event Date"]} · by ${r["Added By"] || "-"}`], "/api/events/delete");
+    } catch (e) { $("evList").textContent = e.message; }
+  },
+  async info() {
+    $("inList").textContent = "Loading...";
+    try {
+      const d = await api("/api/info");
+      renderList("inList", d.rows, r => [`[${r.Category}] ${r.Item}\n${r.Details}`, `by ${r["Updated By"] || "-"}`], "/api/info/delete");
+    } catch (e) { $("inList").textContent = e.message; }
+  },
+  async users() {
+    $("usList").textContent = "Loading...";
+    try {
+      const d = await api("/api/users");
+      const roleName = { admin: "Admin", class_teacher: "Class teacher", subject_teacher: "Subject teacher" };
+      renderList("usList", d.rows, r => [
+        `${r.Name} (${r.Username})`,
+        `${roleName[r.Role] || r.Role}${r.Class ? " · Class " + r.Class + "-" + r.Section : ""}${r.Subject ? " · " + r.Subject : ""}`
+      ], "/api/users/delete", (r, actions) => {
+        const b = document.createElement("button"); b.className = "small"; b.textContent = "Reset password";
+        b.onclick = async () => {
+          const p = prompt("New password for " + r.Name + " (min 6 characters):");
+          if (!p) return;
+          try { await api("/api/users/reset", { key: r.key, password: p }); alert("Password changed."); } catch (e) { alert(e.message); }
+        };
+        actions.appendChild(b);
+      });
+    } catch (e) { $("usList").textContent = e.message; }
+  }
+};
+
+async function save(btnId, msgId, path, body, after) {
+  $(btnId).disabled = true;
+  try { await api(path, body); showMsg(msgId, "Saved ✓ The chatbot will use it within a few minutes.", true); after(); }
+  catch (e) { showMsg(msgId, e.message, false); }
+  $(btnId).disabled = false;
+}
+
+$("hwSave").onclick = () => save("hwSave", "hwMsg", "/api/homework", {
+  date: $("hwDate").value, due_date: $("hwDue").value, class: $("hwClass").value,
+  section: $("hwSection").value, subject: $("hwSubject").value, homework: $("hwText").value
+}, () => { $("hwText").value = ""; loaders.homework(); });
+
+$("ntSave").onclick = () => save("ntSave", "ntMsg", "/api/notices", {
+  date: $("ntDate").value, title: $("ntTitle").value, details: $("ntDetails").value
+}, () => { $("ntTitle").value = $("ntDetails").value = ""; loaders.notices(); });
+
+$("evSave").onclick = () => save("evSave", "evMsg", "/api/events", {
+  event_date: $("evDate").value, event: $("evName").value, details: $("evDetails").value
+}, () => { $("evName").value = $("evDetails").value = ""; loaders.events(); });
+
+$("inSave").onclick = () => save("inSave", "inMsg", "/api/info", {
+  category: $("inCat").value, item: $("inItem").value, details: $("inDetails").value
+}, () => { $("inItem").value = $("inDetails").value = ""; loaders.info(); });
+
+$("usRole").onchange = () => {
+  $("usClassRow").classList.toggle("hidden", $("usRole").value !== "class_teacher");
+  $("usSubjectRow").classList.toggle("hidden", $("usRole").value !== "subject_teacher");
+};
+$("usSave").onclick = () => save("usSave", "usMsg", "/api/users", {
+  name: $("usName").value, username: $("usUser").value, password: $("usPass").value, role: $("usRole").value,
+  class: $("usClass").value, section: $("usSection").value, subject: $("usSubject").value
+}, () => { ["usName", "usUser", "usPass", "usClass", "usSection", "usSubject"].forEach(id => $(id).value = ""); loaders.users(); });
+
+$("loginBtn").onclick = async () => {
+  $("loginBtn").disabled = true;
+  try { showApp(await api("/api/login", { username: $("loginUser").value, password: $("loginPass").value })); $("loginPass").value = ""; }
+  catch (e) { showMsg("loginMsg", e.message, false); }
+  $("loginBtn").disabled = false;
+};
+$("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("logoutBtn").onclick = async () => { await api("/api/logout", {}); showLogin(); };
+
+(async () => { try { const d = await api("/api/me"); if (d.user) showApp(d); } catch (e) {} })();
+</script>
+</body>
+</html>
